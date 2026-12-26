@@ -1,0 +1,53 @@
+# Fallback single-container manifest (all-in-one Apache + PHP + MariaDB).
+# Use this if cytopia/dvwa:php-8.1 hits the known upstream setup.php empty-DB issue
+# documented in https://github.com/cytopia/docker-dvwa/issues/34
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dvwa-web
+  namespace: dvwa
+  labels:
+    app: dvwa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dvwa
+  template:
+    metadata:
+      labels:
+        app: dvwa
+    spec:
+      containers:
+        - name: dvwa
+          image: vulnerables/web-dvwa:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dvwa-service
+  namespace: dvwa
+spec:
+  type: ClusterIP
+  selector:
+    app: dvwa
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

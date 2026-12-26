@@ -1,0 +1,20 @@
+# Bonus KubeArmorPolicy tie-in for AccuKnox Solution Engineer Trainee submission.
+# Always test with action: Audit first before switching to action: Block!
+apiVersion: security.kubearmor.com/v1
+kind: KubeArmorPolicy
+metadata:
+  name: ksp-dvwa-block-nc-and-passwd
+  namespace: dvwa
+spec:
+  severity: 7
+  message: "Blocked unauthorized netcat execution or /etc/passwd access in DVWA"
+  selector:
+    matchLabels:
+      app: dvwa
+  process:
+    matchPaths:
+      - path: /bin/nc
+  file:
+    matchPaths:
+      - path: /etc/passwd
+  action: Block
